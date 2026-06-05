@@ -1,13 +1,13 @@
 ---
 name: card-task-orchestrator
-description: Coordinate multi-card implementation campaigns for Slay the Spire 2 mods that use TestTheSpireTemplate. Use when Codex should split a card spec list into per-card branches or worktrees, maintain a tracker, assign focused card implementation/review work, merge approved branches, and keep TestTheSpire validation honest. Pairs with sts2-card-creator for individual card implementation and review.
+description: Coordinate multi-card implementation campaigns for Slay the Spire 2 mods that use TestTheSpireTemplate. Use when Codex should clarify campaign scope, create or maintain impl_task_list.md, split a card spec list into per-card branches or worktrees, maintain a tracker, assign focused card implementation/review work, merge approved branches, and keep TestTheSpire validation honest. Pairs with sts2-card-creator for individual card implementation and review.
 ---
 
 # Card Task Orchestrator
 
 This skill coordinates a campaign. It does not author card effects directly. Delegate card implementation and read-only review to focused workers that use `sts2-card-creator`; keep tracker state, branch state, and validation results truthful.
 
-For GPT-5.5-style runs, keep the loop outcome-first: inspect current repo state, assign the next narrow unit, validate, record what changed, and continue. Avoid long planning files unless the tracker itself is the deliverable.
+Keep the loop outcome-first: clarify only the decisions that can change the campaign, write the tracker, assign the next narrow unit, validate, record what changed, and continue.
 
 ## Required Inputs
 
@@ -19,6 +19,8 @@ Identify these before assigning work:
 - `tracker_path`: campaign tracker, usually `impl_task_list.md` under `repo_root`.
 - `worktree_root`: directory for per-card worktrees.
 - `sts_runtime_path`: Slay the Spire 2 install used for TestTheSpire runs.
+- `test_command_template`: exact focused TestTheSpire command shape for this repo.
+- `out_of_scope`: source sections or rows to skip.
 - `scope`: card IDs/rows to process, or `all non-blocked todo`.
 - `batch_size`: maximum concurrent workers/reviews. Respect active tool limits.
 
@@ -33,6 +35,41 @@ dotnet msbuild CharMod.Tests/CharMod.Tests.csproj \
 ```
 
 If the project renamed `CharMod.Tests`, discover the actual test project with `rg --files -g '*.Tests.csproj'`.
+
+## Standard Campaign Mode
+
+Use this mode for large card batches:
+
+1. Intake and clarify campaign-level inputs.
+2. Parse `design_source`, inspect existing repo patterns, and identify shared mechanisms before assigning cards.
+3. Create or refresh `impl_task_list.md`; make it the campaign memory.
+4. Put shared mechanism design tasks before dependent cards. Design branches require read-only review before runtime implementation.
+5. Assign implementation workers only after the relevant row or mechanism is specific enough to test.
+6. Require each implementation worker to self-test focused behavior before reporting ready.
+7. Run read-only review, then merge one approved branch at a time.
+8. Update `impl_task_list.md` after each assignment, blocker, review, merge, and integration validation result.
+
+## Clarification Gate
+
+Do local investigation before asking. Inspect the source file, current code, assets, localization, tests, and branch state, then ask only for decisions that would otherwise change implementation or branch layout.
+
+Clarify these at campaign start:
+
+- Source scope: which source sections, card rows, tokens, generated cards, relics, or non-card entries are included.
+- Branching: integration branch, base commit, naming convention, and whether existing implementations should be verified or rewritten.
+- Runtime: STS2 install path, decompiled/source path, BaseLib and MinionLib source availability, and test command.
+- Tracker ownership: `impl_task_list.md` is edited only by the orchestrator.
+- Validation policy: focused tests first; exact numeric assertions only when values are text contracts, thresholds, or regression guards.
+- Review policy: every shared mechanism and card branch gets read-only review before merge.
+- Concurrency: maximum active workers/reviews and where worktrees may be created.
+
+Clarify these during triage:
+
+- Missing IDs, missing assets, missing localization keys, or unclear class names.
+- Effects that depend on shared mechanics, generated cards, token inheritance, persistent state, random choice, selection UI, pile mutation, or multiplayer-sensitive synchronization.
+- Any design row where current repo patterns contradict the source text.
+
+Ask in the user's language. Prefer a compact decision list with a proposed default when the local evidence supports one. Record each answer or accepted assumption in `impl_task_list.md` under `Clarifications and Assumptions`.
 
 ## Preflight
 
@@ -50,12 +87,67 @@ Run these before creating worktrees:
 7. Confirm `sts_runtime_path` exists and contains an STS2 data directory.
 8. Confirm the test mods directory is not polluted by another active TestTheSpire test mod. If it is, record the limitation or isolate before validation.
 9. Inspect representative cards, components, localization JSON, and current tests so worker prompts name real local patterns.
+10. Create or refresh `tracker_path` before launching workers.
 
 Ask the user only when a missing input could send work to the wrong repo, branch, card set, or runtime.
 
 ## Tracker Contract
 
 Only the orchestrator edits `tracker_path`. Workers and reviewers report back; they do not mutate tracker state.
+
+Default tracker path is `impl_task_list.md`. If the file is missing, create it before assignment. If it already exists, preserve historical decisions and append new results instead of replacing useful context.
+
+Use this template:
+
+```markdown
+# <Campaign Name> Card Implementation Task List
+
+Source list: `<design_source>` (<format/encoding if known>).
+
+Coordination metadata:
+- `repo_root`: `<absolute path>`
+- `integration_branch`: `<branch>`
+- `tracker_path`: `<repo_root>/impl_task_list.md`
+- `worktree_root`: `<absolute path>`
+- `sts_source_path`: `<STS_SOURCE_PATH or local/sts2-decompiled>`
+- `sts_runtime_path`: `<SlayTheSpire2 path>`
+- `test_project`: `<*.Tests.csproj>`
+- `test_command_template`: `<focused TestTheSpire command with <filter>>`
+- `source_of_truth`: `<design_source> plus current repo patterns`
+- `scope`: `<included rows/sections>`
+- `out_of_scope`: `<skipped rows/sections>`
+
+Baseline:
+- Current branch/status: `<branch and dirty-state summary>`.
+- Existing implementation: `<what already exists and still needs verification>`.
+- Local source availability: `<sts2-decompiled/BaseLib/MinionLib status>`.
+- Validation baseline: `<last relevant command/result or not yet run>`.
+- Test guidance: focused mechanism/state-transition tests first.
+- Review guidance: read-only review before merge.
+- Tracker ownership: only orchestrator edits this file.
+
+Clarifications and Assumptions:
+- Confirmed: `<user-confirmed decisions>`.
+- Assumed: `<local-evidence assumptions to revisit if contradicted>`.
+- Blockers needing user decision: `<open campaign-level questions>`.
+
+Current count: `todo` 0 / `in_progress` 0 / `ready` 0 / `done` 0 / `blocked` 0.
+
+Public mechanism status:
+- `<shared mechanism>`: `<status, branch, test/review summary, dependent rows>`.
+
+Shared mechanism tasks:
+
+| Task | Status | Branch | Worktree | Agent | Test | Review | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<mechanism>` | `todo` |  |  |  |  | `pending` | `<dependencies and design notes>` |
+
+Card tasks:
+
+| No | Source row | Card | Type | Rarity | Cost | Source ID | Entry ID | Status | Branch | Worktree | Agent | Test | Review | Blocked reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `001` | `<row>` | `<name>` | `<type>` | `<rarity>` | `<cost>` | `<id or blank>` | `<class/entry id>` | `todo` |  |  |  |  | `pending` |  |
+```
 
 Track at least:
 
@@ -67,6 +159,7 @@ Track at least:
 - focused test command and result
 - review status: `pending`, `pass`, `fail`, or `n/a`
 - blocked reason
+- clarification or assumption behind any non-obvious decision
 
 Status rules:
 
@@ -84,6 +177,7 @@ Group work before assigning:
 - Missing ID/spec/assets: block with a concrete reason.
 - Token/generated cards: treat as independent units when they have their own model or localization.
 - Shared mechanics: create a mechanism branch first; do not let a single-card worker add broad infrastructure.
+- Shared mechanism design: write the intended API/behavior in a design note or tracker section, run read-only review, then implement the reviewed design.
 - Low-risk first: damage, block, draw, discard, exhaust, simple powers, straightforward components.
 - High-risk later: selection UI, random generation, pile mutation, cross-turn hooks, multiplayer-sensitive actions, and reusable components.
 
@@ -105,6 +199,8 @@ For each card branch:
    - do not edit the tracker
 4. Tell workers not to revert unrelated changes.
 5. If a worker stalls, inspect read-only, preserve its files, then reassign a narrower task.
+
+Do not assign a card that depends on an unimplemented shared mechanism unless the task is explicitly a design-only investigation or blocker confirmation.
 
 Normal single-card write scope:
 

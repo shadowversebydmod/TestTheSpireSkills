@@ -1,4 +1,4 @@
 interface:
   display_name: "Card Task Orchestrator"
   short_description: "Coordinate STS2 card campaigns."
-  default_prompt: "Use $card-task-orchestrator to coordinate a TestTheSpireTemplate card implementation campaign across per-card worktrees, reviews, merges, tracker updates, and focused TestTheSpire tests."
+  default_prompt: "Use $card-task-orchestrator to clarify a TestTheSpireTemplate card campaign, create or update impl_task_list.md, coordinate per-card worktrees, run reviews and merges, and keep focused TestTheSpire validation recorded."

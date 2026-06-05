@@ -2,15 +2,17 @@
 
 This file is an index and checklist. Re-open current source with `rg -n` before citing line numbers or editing behavior.
 
+`${STS_SOURCE_PATH}` is the resolved STS2 source root from `SKILL.md`. In TestTheSpireTemplate, it normally points to `local/sts2-decompiled/` after running the decompile target.
+
 ## Core STS2 Entry Points
 
 Start from decompiled local source when available:
 
-- `local/sts2-decompiled/MegaCrit/Sts2/Core/Models/CardModel.cs`: title/description/selection prompt, costs, keywords, dynamic vars, hover tips, play/upgrade hooks, targeting, asset paths, and pool lookup.
-- `local/sts2-decompiled/MegaCrit/Sts2/Core/Commands/`: damage, powers, card mutations, card movement, selection, and combat actions.
-- `local/sts2-decompiled/MegaCrit/Sts2/Core/Models/Cards/`: base game card examples.
-- `local/sts2-decompiled/MegaCrit/Sts2/Core/Models/CardPools/`: base game pool membership.
-- `local/sts2-decompiled/MegaCrit/Sts2/Core/Entities/Cards/`: `CardType`, `CardRarity`, `TargetType`, `CardKeyword`.
+- `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`: title/description/selection prompt, costs, keywords, dynamic vars, hover tips, play/upgrade hooks, targeting, asset paths, and pool lookup.
+- `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Commands/`: damage, powers, card mutations, card movement, selection, and combat actions.
+- `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/`: base game card examples.
+- `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardPools/`: base game pool membership.
+- `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Entities/Cards/`: `CardType`, `CardRarity`, `TargetType`, `CardKeyword`.
 
 If the decompiled source is missing, run the repo target documented in `AGENTS.md` before implementing behavior.
 

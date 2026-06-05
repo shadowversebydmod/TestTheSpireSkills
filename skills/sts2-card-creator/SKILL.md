@@ -7,20 +7,31 @@ description: Create, port, review, or modify Slay the Spire 2 card models in a T
 
 Use current local source as the contract. References are navigation aids, not authority. If sources disagree, trust this order:
 
-1. `local/sts2-decompiled/` or the configured STS2 source checkout
+1. resolved `STS_SOURCE_PATH` source root
 2. current mod repo source
 3. `local/BaseLib-StS2/` and `local/MinionLib/`
 4. this skill's references
 
-For GPT-5.5-style work, keep the run concrete: read the nearest source examples, make the narrow change, validate, and summarize exact behavior. Do not create planning documents or spawn workers unless the user asks for coordination.
+Keep the run concrete: read the nearest source examples, make the narrow change, validate, and summarize exact behavior. Do not create planning documents or spawn workers unless the user asks for coordination.
+
+## Path Inputs
+
+Resolve `STS_SOURCE_PATH` before using any type-specific reference file:
+
+1. Use the `$STS_SOURCE_PATH` environment variable when it points at a source root containing `MegaCrit/Sts2/Core/Models/CardModel.cs`.
+2. Otherwise use `local/sts2-decompiled/` when that file exists there. This is the TestTheSpireTemplate default after running the decompile target.
+3. Otherwise use the project-documented STS2 source checkout or decompiled output.
+4. If no source root exists, run the repo's decompile target or state that reference examples cannot be verified from local source.
+
+Reference files use paths like `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Bash.cs`. Expand that placeholder to the resolved source root before opening files or citing line numbers.
 
 ## Source Workflow
 
 1. Classify the request as answer-only, design, implementation, or review. If the user asks to add or change a card, implement it.
 2. Locate current examples with `rg` before reading references:
-   - `local/sts2-decompiled/MegaCrit/Sts2/Core/Models/CardModel.cs`
-   - `local/sts2-decompiled/MegaCrit/Sts2/Core/Commands/`
-   - `local/sts2-decompiled/MegaCrit/Sts2/Core/Models/Cards/`
+   - `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`
+   - `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Commands/`
+   - `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/`
    - project card folders under `CharModCode/` or the renamed mod namespace
    - `CharModCode/Components/` for component-driven mechanics
    - `CharMod.Tests/Tests/` or the renamed test project

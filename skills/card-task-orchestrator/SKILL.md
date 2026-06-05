@@ -1,185 +1,163 @@
 ---
 name: card-task-orchestrator
-description: Coordinate multi-card implementation campaigns for ShadowverseByd or STS2 card sets. Use when Codex is asked to act as a coordinator, split a CSV or table of card designs into per-card agents/worktrees/branches, maintain an implementation tracker, run focused tests and read-only reviews, mark blocked cards, merge approved card branches into a configurable integration branch, or continue until all implementable cards are done. Pairs with sts2-card-creator for card implementation and review.
+description: Coordinate multi-card implementation campaigns for Slay the Spire 2 mods that use TestTheSpireTemplate. Use when Codex should split a card spec list into per-card branches or worktrees, maintain a tracker, assign focused card implementation/review work, merge approved branches, and keep TestTheSpire validation honest. Pairs with sts2-card-creator for individual card implementation and review.
 ---
 
 # Card Task Orchestrator
 
-This skill is for coordination, not card-effect authorship. Delegate individual card implementation and read-only review to focused workers that use `sts2-card-creator`. Keep the integration branch stable, the tracker truthful, and the task boundaries narrow.
+This skill coordinates a campaign. It does not author card effects directly. Delegate card implementation and read-only review to focused workers that use `sts2-card-creator`; keep tracker state, branch state, and validation results truthful.
+
+For GPT-5.5-style runs, keep the loop outcome-first: inspect current repo state, assign the next narrow unit, validate, record what changed, and continue. Avoid long planning files unless the tracker itself is the deliverable.
 
 ## Required Inputs
 
-Before starting, identify or ask for these values. Do not assume the examples are fixed.
+Identify these before assigning work:
 
-- `repo_root`: repository containing the mod, such as `/home/.../shadowversebydmod`.
-- `design_source`: CSV, YAML, markdown table, issue body, or other source of card specs. Example: `/home/.../dragon.csv`; this is variable.
-- `integration_branch`: branch that receives approved work. Example: `mag/dragon`; this is variable.
-- `tracker_path`: implementation tracker path, normally `impl_task_list.md` under `repo_root`.
-- `worktree_root`: directory for per-card worktrees, such as `/home/.../dragon-worktrees`.
-- `sts_source_path`: STS2 source checkout for API inspection, such as `/home/.../sts2_src`.
-- `sts_runtime_path`: runtime/game path used by test scripts, such as `/home/.../SlayTheSpire2`.
-- `test_command_template`: focused test command. Default for this repo:
-  `STS2_PATH=<sts_runtime_path> bash shadowversebydmod.Tests/run.sh --sts2-test-filter=<filter>`.
-- `batch_size`: how many workers/reviews to run concurrently. Respect active agent/tool limits.
+- `repo_root`: STS2 mod repository, normally a TestTheSpireTemplate-derived repo.
+- `design_source`: CSV, YAML, markdown table, issue body, or another card spec list.
+- `integration_branch`: branch that receives reviewed work.
+- `tracker_path`: campaign tracker, usually `impl_task_list.md` under `repo_root`.
+- `worktree_root`: directory for per-card worktrees.
+- `sts_runtime_path`: Slay the Spire 2 install used for TestTheSpire runs.
 - `scope`: card IDs/rows to process, or `all non-blocked todo`.
-- `source_of_truth`: which artifact governs behavior when design, tests, and code disagree. Default for new card implementation is `design_source` plus current code patterns. During merges of existing code, prefer current code unless the user explicitly asks to rebalance or correct values.
+- `batch_size`: maximum concurrent workers/reviews. Respect active tool limits.
 
-## Preflight Checks
+Default validation command shape:
 
-Run these before assigning work:
+```bash
+dotnet msbuild CharMod.Tests/CharMod.Tests.csproj \
+  -restore \
+  -t:RunSts2Tests \
+  -p:Sts2Path=<sts_runtime_path> \
+  -p:Sts2TestArgs=--sts2-test-filter=<filter>
+```
 
-1. Confirm `repo_root` exists, is a git repo, and has no unresolved merge/rebase/cherry-pick state.
-2. Check `git status --short --branch`; record dirty or untracked files and do not touch unrelated changes.
-3. Confirm `integration_branch` exists locally or can be created from the intended base. Switch to it only when safe.
-4. Confirm `design_source` exists and can be parsed. If it is outside the repo, note that in tracker metadata.
-5. Confirm `.agents/skills/sts2-card-creator/SKILL.md` exists in the repo or an equivalent card skill is available.
-6. Confirm `sts_source_path` has the expected STS2 API files: `CardModel.cs`, `CardCmd.cs`, `CardPileCmd.cs`, and `CardSelectCmd.cs`.
-7. Confirm `sts_runtime_path` and the test runner exist. If tests cannot run, record the limitation before assigning work.
-8. Confirm `worktree_root` exists or create it. Do not reuse dirty worktrees without first inspecting and preserving their changes.
-9. Inspect current card pools, localization YAML, card base classes, and representative tests so worker prompts can name the right local patterns.
+If the project renamed `CharMod.Tests`, discover the actual test project with `rg --files -g '*.Tests.csproj'`.
 
-Stop and ask only if a required input cannot be discovered and a reasonable assumption would risk writing to the wrong branch, wrong repo, or wrong card set.
+## Preflight
+
+Run these before creating worktrees:
+
+1. Confirm `repo_root` is a git repo and has no merge/rebase/cherry-pick in progress.
+2. Inspect `git status --short --branch`; record dirty/untracked files and avoid unrelated changes.
+3. Confirm `integration_branch` exists locally or create it from the intended base.
+4. Confirm `design_source` exists and can be parsed.
+5. Confirm `.agents/skills/sts2-card-creator/SKILL.md` resolves; if this repo uses bundled skills, run `git submodule update --init --recursive`.
+6. Confirm local reference sources exist or know how to generate them:
+   - `local/sts2-decompiled/sts2.csproj`
+   - `local/BaseLib-StS2/`
+   - `local/MinionLib/`
+7. Confirm `sts_runtime_path` exists and contains an STS2 data directory.
+8. Confirm the test mods directory is not polluted by another active TestTheSpire test mod. If it is, record the limitation or isolate before validation.
+9. Inspect representative cards, components, localization JSON, and current tests so worker prompts name real local patterns.
+
+Ask the user only when a missing input could send work to the wrong repo, branch, card set, or runtime.
 
 ## Tracker Contract
 
-`tracker_path` is the single progress table. It should include, at minimum:
+Only the orchestrator edits `tracker_path`. Workers and reviewers report back; they do not mutate tracker state.
 
-- card number or stable row id
-- card name and CardID/entry id when available
+Track at least:
+
+- row/card id
+- card name
 - status: `todo`, `in_progress`, `ready`, `done`, or `blocked`
 - branch and worktree
-- assigned agent
-- focused test command/result
+- assigned worker/reviewer
+- focused test command and result
 - review status: `pending`, `pass`, `fail`, or `n/a`
 - blocked reason
 
-Only the orchestrator/Main edits `tracker_path`. Workers and reviewers must not edit `impl_task_list.md` or any tracker file; they report commit SHAs, test summaries, review status, and blockers so Main can record them.
-
 Status rules:
 
-- `todo`: not yet implemented or not yet accepted.
+- `todo`: not accepted yet.
 - `in_progress`: worker assigned.
-- `ready`: worker committed and focused test passed, awaiting review/merge.
-- `blocked`: cannot be implemented in this per-card branch because the CardID/spec is missing, rules are ambiguous, assets are missing, or a shared mechanic is absent.
-- `done`: review passed, branch was merged into `integration_branch`, focused test passed on the integration branch, and the tracker count is updated.
-
-Workers must not mark cards `ready`, `done/pass`, or `blocked` in the tracker. If they edit the tracker, revert only their tracker changes or ask them for a focused fix before review.
+- `ready`: worker committed and focused validation passed, pending review/merge.
+- `blocked`: missing spec, ambiguous behavior, missing asset, missing shared mechanic, or validation environment unavailable.
+- `done`: review passed, branch merged into `integration_branch`, integration validation passed, tracker updated.
 
 ## Triage
 
-Read the design source and group cards before assigning:
+Group work before assigning:
 
-- Already implemented and tested: verify against current code, then mark only if the done criteria are already true.
-- Missing CardID, missing assets, ambiguous text, or missing public mechanic: mark `blocked` with a concrete reason.
-- Token cards: treat as independent cards when they have their own row/id. Implement token branches before generator branches when practical.
-- Shared mechanics: create a separate mechanism branch. Do not let a single-card worker add cross-card infrastructure unless the task was explicitly assigned as a shared mechanism.
-- Low-risk cards first: pure damage, block, draw, simple exhaust, or existing keyword mechanics.
-- High-risk cards later: modes, selection UI, random generation, discard flows, cross-turn hooks, multiplayer synchronization, dynamic races, auras, crests, or missing keywords.
+- Already implemented: verify against source and tests before marking done.
+- Missing ID/spec/assets: block with a concrete reason.
+- Token/generated cards: treat as independent units when they have their own model or localization.
+- Shared mechanics: create a mechanism branch first; do not let a single-card worker add broad infrastructure.
+- Low-risk first: damage, block, draw, discard, exhaust, simple powers, straightforward components.
+- High-risk later: selection UI, random generation, pile mutation, cross-turn hooks, multiplayer-sensitive actions, and reusable components.
 
 ## Worker Assignment
 
 For each card branch:
 
-1. Update the tracker row to `in_progress` with branch/worktree/agent before creating the worktree.
-2. Create the branch from latest `integration_branch`, using a stable name like `<integration>-card-<row>-<slug>`.
-3. Give the worker a bounded prompt:
-   - read `sts2-card-creator`
-   - read the card's design row
-   - inspect STS2 API files and nearest local samples
-   - implement only this card's direct files
-   - edit YAML localization source only
-   - add focused tests whose names identify the card
-   - include the testing guidance: "测试优先测试机制，不绑定具体数值"; prefer mechanism and state-transition checks over brittle exact-value assertions unless the value is the mechanic threshold, card text contract, or focused regression guard
-   - run the focused test command
-   - do not edit `impl_task_list.md`; report commit SHA, test summary, and blocker status for Main to record
-   - if a shared mechanic is missing, report `blocked` and stop
-4. Tell workers they are not alone in the codebase and must not revert or overwrite unrelated edits.
-5. If a worker stalls, inspect its worktree read-only, ask for status, then close and reassign with a narrower takeover prompt. Preserve any uncommitted files; do not discard another worker's work.
+1. Update tracker row to `in_progress`.
+2. Create a branch/worktree from latest `integration_branch`, with a stable name such as `<integration>-card-<row>-<slug>`.
+3. Give a bounded worker prompt:
+   - use `sts2-card-creator`
+   - read the design row and nearest local samples
+   - inspect `local/sts2-decompiled/`, `local/BaseLib-StS2/`, and `local/MinionLib/` before coding
+   - implement only the assigned card or mechanism
+   - update localization JSON under the mod payload
+   - add focused TestTheSpire tests when behavior changes
+   - prefer mechanism/state-transition assertions; use exact values only when they are the card text contract or regression guard
+   - run the focused test or report why it cannot run
+   - do not edit the tracker
+4. Tell workers not to revert unrelated changes.
+5. If a worker stalls, inspect read-only, preserve its files, then reassign a narrower task.
 
-Allowed single-card write scope is normally:
+Normal single-card write scope:
 
-- `Scripts/Cards/CardCraft/<Craft>/<Card>.cs`
-- card-specific `Scripts/Powers/<Card>Power.cs` or private helper only when directly required
-- card-specific tests under `shadowversebydmod.Tests/Tests/`
-- `Tools/localization/zhs/*.yaml`
-- direct token dependency files only when review can justify them as part of the generator behavior
+- card model under the project card folder
+- card-specific component/power/helper only when directly required
+- localization JSON for that card/component/keyword
+- focused tests under the test project
+- direct token dependency files when justified by generator behavior
 
-Do not include generated JSON, unrelated formatting, broad pool rewrites, unrelated card balance changes, or shared mechanics in a single-card branch.
+Do not include generated build output, unrelated formatting, broad pool rewrites, unrelated balance changes, or shared mechanics in a single-card branch.
 
 ## Review Gate
 
-Every card or shared mechanism branch must pass read-only review before merge.
+Every card or shared mechanism branch gets read-only review before merge.
 
-Reviewer prompt requirements:
+Reviewer prompt:
 
 - use `sts2-card-creator`
-- read the design row and the branch diff against `integration_branch...HEAD`
-- check STS2 API usage, target handling, synchronization-sensitive commands, keywords/abilities, upgrades, super-evolve behavior, YAML localization, assets, and test coverage
-- check that tests follow the guidance "测试优先测试机制，不绑定具体数值", with exact numeric assertions used only when justified by mechanic thresholds, card text contracts, or focused regression guards
-- check that scope is limited to the assigned card/mechanism
-- report `PASS` or `FAIL` with blocking findings first
-- do not edit files or run write-heavy tests unless explicitly assigned
+- compare branch diff against `integration_branch...HEAD`
+- check STS2 API usage, target null handling, command determinism, synchronization-sensitive choices, upgrades, components, localization, and tests
+- verify scope is limited to the assigned card/mechanism
+- report `PASS` or `FAIL`, with blocking findings first
+- do not edit files unless reassigned as a fixer
 
-If review fails, return to the same branch for a focused fix and then rereview. Do not merge by coordinator judgment alone unless the user explicitly authorizes bypassing review.
+If review fails, send the branch back for a focused fix and rereview.
 
 ## Merge Gate
 
-Only merge a branch when all are true:
+Merge one branch at a time only when:
 
 - worker committed implementation or reported a blocker
-- focused test passed on the branch, unless the branch is metadata-only blocked
+- focused validation passed or the branch is explicitly blocked/metadata-only
 - read-only review passed
-- worker did not edit `impl_task_list.md` or any tracker file
-- no unrelated dirty files will be staged or committed
+- tracker was not edited by the worker
+- no unrelated files will be staged
 
 Merge steps:
 
 1. Switch to `integration_branch` and confirm status.
-2. Merge one branch at a time.
-3. Resolve only relevant conflicts, typically YAML append conflicts. If a branch still carries older tracker edits, keep Main's tracker state and apply any status changes manually after validation.
-4. Run the card's focused test on `integration_branch`.
-5. Mark the tracker row `done/pass` only after the integration-branch test passes. For `blocked`, mark `blocked/n/a` with the reason.
-6. Commit the merge and tracker update.
-7. After each batch, run the full test suite or the broadest practical regression set.
-
-If a merge of an upstream/base branch exposes failing tests unrelated to conflict resolution, do not chase card values or semantics unless the user asks. Preserve current code semantics, resolve conflicts, run build-level validation, and report the failing tests separately.
-
-## Shared Mechanism Branches
-
-Use a mechanism branch when multiple cards need missing infrastructure, such as a new keyword, race model, synchronization action, crest/power hook, dynamic temporary state, or card-selection helper.
-
-Mechanism branches must:
-
-- avoid implementing specific cards unless explicitly assigned
-- add focused mechanism tests
-- use deterministic and synchronization-aware STS2 patterns
-- get read-only review
-- merge before dependent card branches are assigned or resumed
-
-## Validation Standards
-
-Minimum validation for a completed card:
-
-- focused test on the card branch
-- focused tests prioritize mechanisms and state transitions over binding exact numbers: "测试优先测试机制，不绑定具体数值"
-- read-only review pass
-- focused test again after merge into `integration_branch`
-- tracker row and counts match actual state
-
-Batch validation:
-
-- run the full test suite after a meaningful group of merges
-- report the exact summary, such as `SUMMARY total=N passed=N failed=0 skipped=0`
-
-If validation cannot run, state why in the tracker and final answer. Prefer static checks plus focused build over pretending tests passed.
+2. Merge the branch.
+3. Resolve only relevant conflicts.
+4. Run the focused test on `integration_branch`.
+5. Mark tracker `done/pass` only after integration validation passes; mark blocked items `blocked/n/a`.
+6. Commit merge and tracker update.
+7. After a batch, run the broadest practical TestTheSpire validation.
 
 ## Completion Criteria
 
 The campaign is complete when:
 
 - tracker has `todo 0`
-- all implementable cards are `done/pass`
-- all non-implementable cards are `blocked/n/a` with concrete reasons
-- full suite or agreed final validation has passed
-- no worker/review agents remain needed
-- final answer lists integrated work, blocked count/reasons at a high level, validation result, and remaining unrelated dirty files
+- implementable cards are `done/pass`
+- non-implementable cards are `blocked/n/a` with concrete reasons
+- agreed final validation passed or the limitation is recorded
+- no worker/review thread remains needed
+- final answer lists integrated work, blocked items, validation summary, and unrelated dirty files

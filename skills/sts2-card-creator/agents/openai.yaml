@@ -1,0 +1,4 @@
+interface:
+  display_name: "STS2 Card Creator"
+  short_description: "Build STS2 and Shadowverse cards from source."
+  default_prompt: "Use $sts2-card-creator to add or modify an STS2 or ShadowverseByd card from current source, update YAML localization, and validate the result."

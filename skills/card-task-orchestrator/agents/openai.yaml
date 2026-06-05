@@ -1,0 +1,4 @@
+interface:
+  display_name: "Card Task Orchestrator"
+  short_description: "Coordinate multi-card branch workflows."
+  default_prompt: "Use $card-task-orchestrator to coordinate a CSV-driven card implementation campaign across per-card worktrees, reviews, merges, and tests."

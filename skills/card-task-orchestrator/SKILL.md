@@ -43,12 +43,14 @@ Use this mode for large card batches:
 1. Intake and clarify campaign-level inputs.
 2. Parse `design_source`, inspect existing repo patterns, and identify shared mechanisms before assigning cards.
 3. Create or refresh `impl_task_list.md`; make it the campaign memory.
-4. Reserve conflict-prone shared file entries before parallel card work.
-5. Put shared mechanism design tasks before dependent cards. Design branches require read-only review before runtime implementation.
-6. Assign implementation workers only after the relevant row or mechanism is specific enough to test.
-7. Require each implementation worker to self-test focused behavior before reporting ready.
-8. Run read-only review, then merge one approved branch at a time.
-9. Update `impl_task_list.md` after each assignment, blocker, review, merge, and integration validation result.
+4. Launch clarification/design agents for ambiguous rows and shared mechanisms; record their findings before implementation.
+5. Reserve conflict-prone shared file entries before parallel card work.
+6. Put shared mechanism design tasks before dependent cards. Design branches require read-only review before runtime implementation.
+7. Assign implementation workers only after the relevant row or mechanism is specific enough to test.
+8. Require each implementation worker to self-test focused behavior before reporting ready.
+9. Launch a separate read-only review agent for each implementation or mechanism branch.
+10. Merge one approved branch at a time.
+11. Update `impl_task_list.md` after each assignment, blocker, review, merge, and integration validation result.
 
 ## Clarification Gate
 
@@ -71,6 +73,17 @@ Clarify these during triage:
 - Any design row where current repo patterns contradict the source text.
 
 Ask in the user's language. Prefer a compact decision list with a proposed default when the local evidence supports one. Record each answer or accepted assumption in `impl_task_list.md` under `Clarifications and Assumptions`.
+
+## Agent Role Contract
+
+Each launched agent needs one role. Do not ask one agent to both implement and approve the same branch.
+
+- Coordinator: owns `impl_task_list.md`, branch/worktree naming, assignments, merge order, integration validation, and final reporting. The coordinator may inspect any branch but does not do routine card implementation.
+- Clarification/design agent: runs during intake or shared-mechanism planning. It reads `design_source`, current code, local sources, assets, localization, and tests; it reports ambiguities, proposed defaults, shared API shape, dependent rows, placeholder keys, and test/review criteria. It does not edit production code unless explicitly assigned a design-note branch.
+- Placeholder agent: edits only conflict-prone structured files such as localization JSON/YAML, keyword sources, resource manifests, generated-card registries, or asset maps. It creates parseable placeholder entries, validates the file format, and reports covered keys.
+- Development/test agent: owns one implementation branch or mechanism branch. It uses `sts2-card-creator`, writes code/localization/tests for the assigned unit, runs focused self-tests, commits the branch, and reports commit, test result, and blockers. It never edits the tracker.
+- Review agent: reviews a branch after development/test. It compares against `integration_branch...HEAD`, stays read-only, may run verification commands, and reports `PASS` or `FAIL` with blocking findings first. It never fixes files or edits the tracker unless reassigned under a different role.
+- Fix agent: handles a failed review with a narrow prompt containing the blocking findings. It self-tests and reports a new commit; review returns to a separate read-only agent.
 
 ## Preflight
 
@@ -125,6 +138,7 @@ Baseline:
 - Validation baseline: `<last relevant command/result or not yet run>`.
 - Test guidance: focused mechanism/state-transition tests first.
 - Review guidance: read-only review before merge.
+- Agent role policy: clarification/design agents first when needed; development/test and review use separate agents; no self-review.
 - Tracker ownership: only orchestrator edits this file.
 
 Clarifications and Assumptions:
@@ -204,7 +218,7 @@ The placeholder branch should:
 
 After placeholders are merged, worker prompts should tell implementers to update only their assigned placeholder entries and to avoid broad reordering of shared JSON/YAML files.
 
-## Worker Assignment
+## Development/Test Assignment
 
 For each card branch:
 
@@ -212,6 +226,7 @@ For each card branch:
 2. Create a branch/worktree from latest `integration_branch`, with a stable name such as `<integration>-card-<row>-<slug>`.
 3. Give a bounded worker prompt:
    - use `sts2-card-creator`
+   - act as the development/test agent for this branch
    - read the design row and nearest local samples
    - inspect `local/sts2-decompiled/`, `local/BaseLib-StS2/`, and `local/MinionLib/` before coding
    - implement only the assigned card or mechanism
@@ -242,6 +257,7 @@ Every card or shared mechanism branch gets read-only review before merge.
 Reviewer prompt:
 
 - use `sts2-card-creator`
+- act as a read-only review agent for this branch
 - compare branch diff against `integration_branch...HEAD`
 - check STS2 API usage, target null handling, command determinism, synchronization-sensitive choices, upgrades, components, localization, and tests
 - verify scope is limited to the assigned card/mechanism

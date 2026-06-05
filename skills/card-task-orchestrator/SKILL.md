@@ -43,11 +43,12 @@ Use this mode for large card batches:
 1. Intake and clarify campaign-level inputs.
 2. Parse `design_source`, inspect existing repo patterns, and identify shared mechanisms before assigning cards.
 3. Create or refresh `impl_task_list.md`; make it the campaign memory.
-4. Put shared mechanism design tasks before dependent cards. Design branches require read-only review before runtime implementation.
-5. Assign implementation workers only after the relevant row or mechanism is specific enough to test.
-6. Require each implementation worker to self-test focused behavior before reporting ready.
-7. Run read-only review, then merge one approved branch at a time.
-8. Update `impl_task_list.md` after each assignment, blocker, review, merge, and integration validation result.
+4. Reserve conflict-prone shared file entries before parallel card work.
+5. Put shared mechanism design tasks before dependent cards. Design branches require read-only review before runtime implementation.
+6. Assign implementation workers only after the relevant row or mechanism is specific enough to test.
+7. Require each implementation worker to self-test focused behavior before reporting ready.
+8. Run read-only review, then merge one approved branch at a time.
+9. Update `impl_task_list.md` after each assignment, blocker, review, merge, and integration validation result.
 
 ## Clarification Gate
 
@@ -136,6 +137,12 @@ Current count: `todo` 0 / `in_progress` 0 / `ready` 0 / `done` 0 / `blocked` 0.
 Public mechanism status:
 - `<shared mechanism>`: `<status, branch, test/review summary, dependent rows>`.
 
+Conflict-prone placeholder tasks:
+
+| Task | Status | Branch | Worktree | Files | Test | Review | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `Localization/key placeholders` | `todo` |  |  | `<json/yaml/resource files>` | `<parse/build check>` | `pending` | `<cards/keys covered>` |
+
 Shared mechanism tasks:
 
 | Task | Status | Branch | Worktree | Agent | Test | Review | Notes |
@@ -176,10 +183,26 @@ Group work before assigning:
 - Already implemented: verify against source and tests before marking done.
 - Missing ID/spec/assets: block with a concrete reason.
 - Token/generated cards: treat as independent units when they have their own model or localization.
+- Conflict-prone shared files: create and merge a placeholder task before parallel workers edit them.
 - Shared mechanics: create a mechanism branch first; do not let a single-card worker add broad infrastructure.
 - Shared mechanism design: write the intended API/behavior in a design note or tracker section, run read-only review, then implement the reviewed design.
 - Low-risk first: damage, block, draw, discard, exhaust, simple powers, straightforward components.
 - High-risk later: selection UI, random generation, pile mutation, cross-turn hooks, multiplayer-sensitive actions, and reusable components.
+
+## Placeholder Reservation
+
+Use a placeholder task when many card branches will touch the same structured files. Typical files are localization JSON/YAML, keyword or hover-tip sources, resource manifests, generated-card registries, and shared asset maps.
+
+The placeholder branch should:
+
+1. Add stable keys for all in-scope cards, tokens, components, powers, keywords, selection prompts, and resource entries that can be derived from `design_source`.
+2. Use minimal placeholder values that parse and make missing work obvious, such as `TODO: <card name>` or an empty description following the repo's existing schema.
+3. Preserve existing ordering and formatting conventions so later single-card diffs stay local.
+4. Run the lightest reliable validation: JSON/YAML parse, build, or focused localization/resource test.
+5. Get read-only review and merge before launching workers that fill those entries.
+6. Record covered files and keys in `impl_task_list.md`.
+
+After placeholders are merged, worker prompts should tell implementers to update only their assigned placeholder entries and to avoid broad reordering of shared JSON/YAML files.
 
 ## Worker Assignment
 
@@ -192,7 +215,7 @@ For each card branch:
    - read the design row and nearest local samples
    - inspect `local/sts2-decompiled/`, `local/BaseLib-StS2/`, and `local/MinionLib/` before coding
    - implement only the assigned card or mechanism
-   - update localization JSON under the mod payload
+   - update only the assigned localization/resource placeholders under the mod payload
    - add focused TestTheSpire tests when behavior changes
    - prefer mechanism/state-transition assertions; use exact values only when they are the card text contract or regression guard
    - run the focused test or report why it cannot run

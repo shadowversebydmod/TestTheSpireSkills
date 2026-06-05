@@ -45,13 +45,17 @@ template-project/
 
 这些检查能确认 AI 读取到的是模板项目期望的 skill 文本、反编译源码和依赖源码。
 
+## 许可
+
+本仓库使用 GNU Affero General Public License v3.0，完整文本见 [LICENSE](LICENSE)。
+
 ## 更新方式
 
 修改 skill 时，先在这个仓库提交：
 
 ```bash
 git status --short
-git add skills README.md
+git add skills README.md LICENSE
 git commit -m "Update bundled skills"
 ```
 

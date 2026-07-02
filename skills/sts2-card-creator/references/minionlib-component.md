@@ -1,6 +1,6 @@
 # MinionLib Component Cards
 
-This file summarizes stable MinionLib usage for TestTheSpireTemplate-derived repos. Re-open current source with `rg -n` before citing line numbers.
+This file summarizes stable MinionLib usage for TestTheSpireTemplateRitsu-derived repos. Re-open current source with `rg -n` before citing line numbers.
 
 ## Source Files
 

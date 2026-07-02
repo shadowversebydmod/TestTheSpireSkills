@@ -2,7 +2,7 @@
 
 This file is an index and checklist. Re-open current source with `rg -n` before citing line numbers or editing behavior.
 
-`${STS_SOURCE_PATH}` is the resolved STS2 source root from `SKILL.md`. In TestTheSpireTemplate, it normally points to `local/sts2-decompiled/` after running the decompile target.
+`${STS_SOURCE_PATH}` is the resolved STS2 source root from `SKILL.md`. In TestTheSpireTemplateRitsu, it normally points to `local/sts2-decompiled/` after running the decompile target.
 
 ## Core STS2 Entry Points
 
@@ -37,7 +37,7 @@ Only use type references after finding at least one current source sample:
 
 ## Project Overlay
 
-For TestTheSpireTemplate-derived repos, inspect these after the STS2 entry points:
+For TestTheSpireTemplateRitsu-derived repos, inspect these after the STS2 entry points:
 
 - project card base, such as `CharModCode/Cards/CharModCard.cs`
 - project card pool, such as `CharModCode/Character/CharModCardPool.cs`
@@ -46,7 +46,7 @@ For TestTheSpireTemplate-derived repos, inspect these after the STS2 entry point
 - localization JSON under the mod payload, such as `CharMod/localization/eng/`
 - tests under `CharMod.Tests/Tests/` or the renamed test project
 
-Normal BaseLib custom cards use `[Pool(typeof(...))]`. Do not edit generated pool lists unless current source proves the project uses that pattern.
+Ritsu template cards are normally registered through the content pack in `CharModCode/MainFile.cs`. Do not add `[Pool(typeof(...))]` unless current source proves the project uses attribute-based pool registration.
 
 ## Localization and Assets
 
@@ -65,7 +65,7 @@ If the repo defines a localization source-generation pipeline, follow that repo'
 - `cards.<Id.Entry>.description`
 - `cards.<Id.Entry>.selectionScreenPrompt`
 
-For template cards, the serialized JSON keys usually use the mod id prefix, such as `CHARMOD-SAMPLE_ENHANCE_STRIKE.title`. Confirm with existing JSON before adding keys.
+For template cards, serialized JSON keys may be unprefixed under RitsuLib, such as `SAMPLE_ENHANCE_STRIKE.title`. Confirm with existing JSON before adding keys.
 
 Portrait resources should follow the project base card's `PortraitPath` and `CustomPortraitPath` rules. In the template this usually maps to `CharMod/images/card_portraits/`.
 

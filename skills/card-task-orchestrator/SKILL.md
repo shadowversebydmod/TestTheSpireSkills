@@ -1,6 +1,6 @@
 ---
 name: card-task-orchestrator
-description: Coordinate multi-card implementation campaigns for Slay the Spire 2 mods that use TestTheSpireTemplate. Use when Codex should clarify campaign scope, create or maintain impl_task_list.md, split a card spec list into per-card branches or worktrees, maintain a tracker, assign focused card implementation/review work, merge approved branches, and keep TestTheSpire validation honest. Pairs with sts2-card-creator for individual card implementation and review.
+description: Coordinate multi-card implementation campaigns for Slay the Spire 2 mods that use TestTheSpireTemplateRitsu. Use when Codex should clarify campaign scope, create or maintain impl_task_list.md, split a card spec list into per-card branches or worktrees, maintain a tracker, assign focused card implementation/review work, merge approved branches, and keep TestTheSpire validation honest. Pairs with sts2-card-creator for individual card implementation and review.
 ---
 
 # Card Task Orchestrator
@@ -13,7 +13,7 @@ Keep the loop outcome-first: clarify only the decisions that can change the camp
 
 Identify these before assigning work:
 
-- `repo_root`: STS2 mod repository, normally a TestTheSpireTemplate-derived repo.
+- `repo_root`: STS2 mod repository, normally a TestTheSpireTemplateRitsu-derived repo.
 - `design_source`: CSV, YAML, markdown table, issue body, or another card spec list.
 - `integration_branch`: branch that receives reviewed work.
 - `tracker_path`: campaign tracker, usually `impl_task_list.md` under `repo_root`.
@@ -60,7 +60,7 @@ Clarify these at campaign start:
 
 - Source scope: which source sections, card rows, tokens, generated cards, relics, or non-card entries are included.
 - Branching: integration branch, base commit, naming convention, and whether existing implementations should be verified or rewritten.
-- Runtime: STS2 install path, decompiled/source path, BaseLib and MinionLib source availability, and test command.
+- Runtime: STS2 install path, decompiled/source path, RitsuLib and MinionLib source availability, and test command.
 - Tracker ownership: `impl_task_list.md` is edited only by the orchestrator.
 - Validation policy: focused tests first; exact numeric assertions only when values are text contracts, thresholds, or regression guards.
 - Review policy: every shared mechanism and card branch gets read-only review before merge.
@@ -96,7 +96,7 @@ Run these before creating worktrees:
 5. Confirm `.agents/skills/sts2-card-creator/SKILL.md` resolves; if this repo uses bundled skills, run `git submodule update --init --recursive`.
 6. Confirm local reference sources exist or know how to generate them:
    - `local/sts2-decompiled/sts2.csproj`
-   - `local/BaseLib-StS2/`
+   - `local/RitsuLib/`
    - `local/MinionLib/`
 7. Confirm `sts_runtime_path` exists and contains an STS2 data directory.
 8. Confirm the test mods directory is not polluted by another active TestTheSpire test mod. If it is, record the limitation or isolate before validation.
@@ -134,7 +134,7 @@ Coordination metadata:
 Baseline:
 - Current branch/status: `<branch and dirty-state summary>`.
 - Existing implementation: `<what already exists and still needs verification>`.
-- Local source availability: `<sts2-decompiled/BaseLib/MinionLib status>`.
+- Local source availability: `<sts2-decompiled/RitsuLib/MinionLib status>`.
 - Validation baseline: `<last relevant command/result or not yet run>`.
 - Test guidance: focused mechanism/state-transition tests first.
 - Review guidance: read-only review before merge.
@@ -228,7 +228,7 @@ For each card branch:
    - use `sts2-card-creator`
    - act as the development/test agent for this branch
    - read the design row and nearest local samples
-   - inspect `local/sts2-decompiled/`, `local/BaseLib-StS2/`, and `local/MinionLib/` before coding
+   - inspect `local/sts2-decompiled/`, `local/RitsuLib/`, and `local/MinionLib/` before coding
    - implement only the assigned card or mechanism
    - update only the assigned localization/resource placeholders under the mod payload
    - add focused TestTheSpire tests when behavior changes

@@ -90,7 +90,7 @@ Do not duplicate values in prose if a `DynamicVar` already drives the descriptio
 
 ## Pools and Ownership
 
-Base game cards belong to explicit `CardPoolModel.GenerateAllCards()` lists. Template custom cards normally use `[Pool(typeof(...))]`.
+Base game cards belong to explicit `CardPoolModel.GenerateAllCards()` lists. The Ritsu template registers custom cards with `Card<TPool, TCard>()` in its content pack.
 
 Starter decks live in the project character model, such as `CharModCode/Character/CharMod.cs`.
 

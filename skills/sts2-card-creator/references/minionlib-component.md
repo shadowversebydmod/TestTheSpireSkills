@@ -6,19 +6,19 @@ This file summarizes stable MinionLib usage for TestTheSpireTemplateRitsu-derive
 
 Inspect these first:
 
-- `local/MinionLib/Component/ComponentsCardModel.cs`
-- `local/MinionLib/Component/CardComponent.cs`
-- `local/MinionLib/Component/Partials/ComponentsCardModel_Hooks.cs`
-- `local/MinionLib/Component/Core/ComponentStateAttribute.cs`
-- `local/MinionLib/Component/Core/LocArgAttribute.cs`
-- `local/MinionLib/Example/Cards/`
-- `local/MinionLib/Example/Components/`
+- `local/MinionLib/MinionLib/Component/ComponentsCardModel.cs`
+- `local/MinionLib/MinionLib/Component/CardComponent.cs`
+- `local/MinionLib/MinionLib/Component/Partials/ComponentsCardModel_Hooks.cs`
+- `local/MinionLib/MinionLib/Component/Core/ComponentStateAttribute.cs`
+- `local/MinionLib/MinionLib/Component/Core/LocArgAttribute.cs`
+- `local/MinionLib/MinionLib.Example/Cards/`
+- `local/MinionLib/MinionLib.Example/Components/`
 
 If the repo uses a different MinionLib layout or version, trust the local submodule and NuGet package version over this reference.
 
 ## Minimal Pattern
 
-- Cards inherit `ComponentsCardModel`, `CustomComponentsCardModel`, or a project base card that already derives from `CustomComponentsCardModel`.
+- In the Ritsu template, cards inherit `CharModCard`, which uses the MinionLib-generated `ModComponentsCardTemplate` adapter.
 - Initial components live in `CanonicalComponents`.
 - Runtime components are added with `AddComponent()` or related helpers.
 - Component classes normally use `public sealed partial class XxxComponent : CardComponent`.

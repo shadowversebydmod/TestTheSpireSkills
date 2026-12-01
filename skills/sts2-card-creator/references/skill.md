@@ -4,7 +4,7 @@
 
 ## 最小骨架
 
-Skill 牌通常从 `: base(cost, CardType.Skill, rarity, targetType)` 开始。基础样板可以直接看 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs:20`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs:22`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs:20`。
+Skill 牌通常从 `: base(cost, CardType.Skill, rarity, targetType)` 开始。基础样板可以直接看 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs`。
 
 只在需要时才覆写这些成员：
 
@@ -16,32 +16,32 @@ Skill 牌通常从 `: base(cost, CardType.Skill, rarity, targetType)` 开始。�
 
 ## 抽牌、弃牌、选牌
 
-- 抽牌后弃牌：先 `CardPileCmd.Draw(...)`，再 `CardSelectCmd.FromHandForDiscard(...)`，最后 `CardCmd.Discard(...)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs:35`。
-- 从手牌选牌：`CardSelectCmd.FromHand(...)` + `new CardSelectorPrefs(source.SelectionScreenPrompt, 1)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs:55`。
-- 从网格选牌：`CardSelectCmd.FromSimpleGrid(...)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs:34`。
+- 抽牌后弃牌：先 `CardPileCmd.Draw(...)`，再 `CardSelectCmd.FromHandForDiscard(...)`，最后 `CardCmd.Discard(...)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs`。
+- 从手牌选牌：`CardSelectCmd.FromHand(...)` + `new CardSelectorPrefs(source.SelectionScreenPrompt, 1)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs`。
+- 从抽牌堆选牌：`CardSelectCmd.FromCombatPile(...)`，模板见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs`。
 
-一旦代码读取 `SelectionScreenPrompt`，就必须存在 `cards.<id>.selectionScreenPrompt`，否则会直接抛异常，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs:124`。
+一旦代码读取 `SelectionScreenPrompt`，就必须存在 `cards.<id>.selectionScreenPrompt`，否则会直接抛异常，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`。
 
 ## Hover Tips 与关键词
 
-`HoverTips` 会自动合并 `ExtraHoverTips`、关键词和其他系统提示，所以 `ExtraHoverTips` 只放技能卡专属信息，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs:740`。
+`HoverTips` 会自动合并 `ExtraHoverTips`、关键词和其他系统提示，所以 `ExtraHoverTips` 只放技能卡专属信息，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`。
 
-- Orb / channel 类提示：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs:25`
-- Forge 类提示：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/TheSmith.cs:36`
-- `Exhaust` 等关键词：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs:27`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs:26`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs:27`
+- Orb / channel 类提示：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs`
+- Forge 类提示：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/TheSmith.cs`
+- `Exhaust` 等关键词：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs`
 
 ## 生成限制与升级
 
-- 默认情况下，卡牌允许战斗中生成，也允许被 modifier 生成，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs:574` 和 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs:576`。
-- 只有真的不该进随机生成池时才覆写，例如 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs:25`。
+- 默认情况下，卡牌允许战斗中生成，也允许被 modifier 生成，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`。
+- 只有真的不该进随机生成池时才覆写，例如 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs`。
 
 常见升级模式：
 
-- 降费用：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs:44`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs:42`
-- 提高数值：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs:45`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/TheSmith.cs:45`
-- 改关键词：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs:44`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs:66`
+- 降费用：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Zap.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Alchemize.cs`
+- 提高数值：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Acrobatics.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/TheSmith.cs`
+- 改关键词：`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Wish.cs`、`${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Cards/Transfigure.cs`
 
-如果没有特别需求，就保持基类默认的单次升级模型 `MaxUpgradeLevel => 1`，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs:640`。
+如果没有特别需求，就保持基类默认的单次升级模型 `MaxUpgradeLevel => 1`，见 `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/CardModel.cs`。
 
 ## 实用判断标准
 

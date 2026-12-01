@@ -65,7 +65,7 @@ If the repo defines a localization source-generation pipeline, follow that repo'
 - `cards.<Id.Entry>.description`
 - `cards.<Id.Entry>.selectionScreenPrompt`
 
-For template cards, serialized JSON keys may be unprefixed under RitsuLib, such as `SAMPLE_ENHANCE_STRIKE.title`. Confirm with existing JSON before adding keys.
+RitsuLib 0.6.16 qualifies model and keyword IDs. The template uses `CHAR_MOD_CARD_SAMPLE_ENHANCE_STRIKE.title` in `cards.json` and `CHAR_MOD_KEYWORD_ENHANCE.title` in `card_keywords.json`. Match the registered ID when adding localization.
 
 Portrait resources should follow the project base card's `PortraitPath` and `CustomPortraitPath` rules. In the template this usually maps to `CharMod/images/card_portraits/`.
 

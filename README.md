@@ -1,6 +1,6 @@
 # TestTheSpireSkills
 
-这个仓库保存 TestTheSpireTemplate 附带的 Codex skills。模板项目通过 `bundled_skills` 子模块引用这里的内容，再用 `.agents/skills/` 下的符号链接把 skill 暴露给 Codex。
+这个仓库保存 TestTheSpireTemplate 和 TestTheSpireTemplateRitsu 附带的 Codex skills。模板项目通过 `bundled_skills` 子模块引用这里的内容，再用 `.agents/skills/` 下的符号链接把 skill 暴露给 Codex。
 
 ## 包含的 Skill
 
@@ -10,7 +10,7 @@
 
 `sts2-card-creator`
 
-用于实现、修改或 review 单张 STS2 卡牌。它会优先读取当前项目里的真实源码和依赖源码，例如 `local/sts2-decompiled/`、当前 mod 源码、`local/BaseLib-StS2/`、`local/MinionLib/`。单卡代码、本地化、组件、Focused TestTheSpire 测试都属于它的工作范围。
+用于实现、修改或 review 单张 STS2 卡牌。它会优先读取当前项目里的真实源码和依赖源码，例如 `local/sts2-decompiled/`、当前 mod 源码、`local/MinionLib/`，以及项目使用的 `local/BaseLib-StS2/` 或 `local/RitsuLib/`。单卡代码、本地化、组件、Focused TestTheSpire 测试都属于它的工作范围。
 
 ## 在模板项目中使用
 
@@ -40,7 +40,7 @@ template-project/
 - `.agents/skills/card-task-orchestrator`
 - `.agents/skills/sts2-card-creator`
 - `local/sts2-decompiled/`
-- `local/BaseLib-StS2/`
+- 模板对应的 `local/BaseLib-StS2/` 或 `local/RitsuLib/`
 - `local/MinionLib/`
 
 这些检查能确认 AI 读取到的是模板项目期望的 skill 文本、反编译源码和依赖源码。
@@ -62,7 +62,7 @@ git commit -m "Update bundled skills"
 然后在模板项目里更新子模块指针：
 
 ```bash
-git -C bundled_skills pull --ff-only origin main
+git submodule update --remote -- bundled_skills
 git add bundled_skills
 ```
 

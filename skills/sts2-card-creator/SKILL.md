@@ -1,6 +1,6 @@
 ---
 name: sts2-card-creator
-description: Create, port, review, or modify Slay the Spire 2 card models in a TestTheSpireTemplate-derived mod. Use when Codex needs to add or change card cost/type/rarity/targeting/keywords/upgrades/DynamicVars/components/card pools/starting decks/localization/portraits, implement mechanics with BaseLib or MinionLib, or add focused TestTheSpire combat tests. Also use for STS2 卡牌制作、卡牌效果移植、卡牌模型修改相关请求。
+description: Create, port, review, or modify Slay the Spire 2 card models in a mod based on TestTheSpireTemplate or TestTheSpireTemplateRitsu. Use when Codex needs to add or change card cost/type/rarity/targeting/keywords/upgrades/DynamicVars/components/card pools/starting decks/localization/portraits, implement mechanics with BaseLib, RitsuLib, or MinionLib, or add focused TestTheSpire combat tests. Also use for STS2 卡牌制作、卡牌效果移植、卡牌模型修改相关请求。
 ---
 
 # STS2 Card Creator
@@ -9,7 +9,7 @@ Use current local source as the contract. References are navigation aids, not au
 
 1. resolved `STS_SOURCE_PATH` source root
 2. current mod repo source
-3. `local/BaseLib-StS2/` and `local/MinionLib/`
+3. `local/MinionLib/` and the framework source used by the project (`local/BaseLib-StS2/` or `local/RitsuLib/`)
 4. this skill's references
 
 Keep the run concrete: read the nearest source examples, make the narrow change, validate, and summarize exact behavior. Do not create planning documents or spawn workers unless the user asks for coordination.
@@ -19,7 +19,7 @@ Keep the run concrete: read the nearest source examples, make the narrow change,
 Resolve `STS_SOURCE_PATH` before using any type-specific reference file:
 
 1. Use the `$STS_SOURCE_PATH` environment variable when it points at a source root containing `MegaCrit/Sts2/Core/Models/CardModel.cs`.
-2. Otherwise use `local/sts2-decompiled/` when that file exists there. This is the TestTheSpireTemplate default after running the decompile target.
+2. Otherwise use `local/sts2-decompiled/` when that file exists there. This is the default in both templates after running the decompile target.
 3. Otherwise use the project-documented STS2 source checkout or decompiled output.
 4. If no source root exists, run the repo's decompile target or state that reference examples cannot be verified from local source.
 
@@ -44,9 +44,9 @@ Reference files use paths like `${STS_SOURCE_PATH}/MegaCrit/Sts2/Core/Models/Car
 ## Implementation Rules
 
 - Match the nearest current sample by card type, target type, resource model, and mechanic.
-- Plain cards derive from the project's base card class, such as `CharModCard`; component cards use `CustomComponentsCardModel` or the project base class that already derives from it.
+- Plain cards derive from the project's base card class, such as `CharModCard`; the BaseLib template uses `CustomComponentsCardModel`, and the RitsuLib template uses the generated `ModComponentsCardTemplate` adapter.
 - Component-aware overrides use `OnPlay(PlayerChoiceContext, CardPlay, ComponentContext)` and `OnUpgrade(ComponentContext)`.
-- Add the correct `[Pool(typeof(...))]` attribute when the project uses BaseLib pools. Do not edit generated pool lists unless current source requires it.
+- Follow the project’s card registration pattern. The BaseLib template uses `[Pool(typeof(...))]`. The RitsuLib template uses `RitsuLibFramework.CreateContentPack(...).Card<TPool, TCard>()`.
 - Update starting decks only when the requested card should be a starter.
 - Keep localization in the project localization JSON unless the repo defines a source-generation pipeline.
 - Keep portrait paths aligned with the project base card's `PortraitPath` and `CustomPortraitPath` rules.

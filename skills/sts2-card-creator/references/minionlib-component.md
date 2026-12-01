@@ -1,6 +1,6 @@
 # MinionLib Component Cards
 
-This file summarizes stable MinionLib usage for TestTheSpireTemplate-derived repos. Re-open current source with `rg -n` before citing line numbers.
+This file summarizes stable MinionLib usage for repos derived from either TestTheSpire template. Re-open current source with `rg -n` before citing line numbers.
 
 ## Source Files
 
@@ -18,7 +18,7 @@ If the repo uses a different MinionLib layout or version, trust the local submod
 
 ## Minimal Pattern
 
-- Cards inherit `ComponentsCardModel`, `CustomComponentsCardModel`, or a project base card that already derives from `CustomComponentsCardModel`.
+- Template cards inherit `CharModCard`. In the BaseLib template it derives from `CustomComponentsCardModel`. In the RitsuLib template it uses the MinionLib-generated `ModComponentsCardTemplate` adapter.
 - Initial components live in `CanonicalComponents`.
 - Runtime components are added with `AddComponent()` or related helpers.
 - Component classes normally use `public sealed partial class XxxComponent : CardComponent`.

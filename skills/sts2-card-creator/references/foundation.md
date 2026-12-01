@@ -2,7 +2,7 @@
 
 This file is an index and checklist. Re-open current source with `rg -n` before citing line numbers or editing behavior.
 
-`${STS_SOURCE_PATH}` is the resolved STS2 source root from `SKILL.md`. In TestTheSpireTemplate, it normally points to `local/sts2-decompiled/` after running the decompile target.
+`${STS_SOURCE_PATH}` is the resolved STS2 source root from `SKILL.md`. In either template, it normally points to `local/sts2-decompiled/` after running the decompile target.
 
 ## Core STS2 Entry Points
 
@@ -37,7 +37,7 @@ Only use type references after finding at least one current source sample:
 
 ## Project Overlay
 
-For TestTheSpireTemplate-derived repos, inspect these after the STS2 entry points:
+For repos derived from either TestTheSpire template, inspect these after the STS2 entry points:
 
 - project card base, such as `CharModCode/Cards/CharModCard.cs`
 - project card pool, such as `CharModCode/Character/CharModCardPool.cs`
@@ -46,7 +46,7 @@ For TestTheSpireTemplate-derived repos, inspect these after the STS2 entry point
 - localization JSON under the mod payload, such as `CharMod/localization/eng/`
 - tests under `CharMod.Tests/Tests/` or the renamed test project
 
-Normal BaseLib custom cards use `[Pool(typeof(...))]`. Do not edit generated pool lists unless current source proves the project uses that pattern.
+For pool registration, inspect the BaseLib card’s `[Pool]` attribute or the RitsuLib content pack in `CharModCode/MainFile.cs`.
 
 ## Localization and Assets
 
@@ -65,7 +65,7 @@ If the repo defines a localization source-generation pipeline, follow that repo'
 - `cards.<Id.Entry>.description`
 - `cards.<Id.Entry>.selectionScreenPrompt`
 
-For template cards, the serialized JSON keys usually use the mod id prefix, such as `CHARMOD-SAMPLE_ENHANCE_STRIKE.title`. Confirm with existing JSON before adding keys.
+The BaseLib template uses keys such as `CHARMOD-SAMPLE_ENHANCE_STRIKE.title`. RitsuLib 0.6.16 qualifies model and keyword IDs. Its template uses `CHAR_MOD_CARD_SAMPLE_ENHANCE_STRIKE.title` in `cards.json` and `CHAR_MOD_KEYWORD_ENHANCE.title` in `card_keywords.json`. Match the registered ID when adding localization.
 
 Portrait resources should follow the project base card's `PortraitPath` and `CustomPortraitPath` rules. In the template this usually maps to `CharMod/images/card_portraits/`.
 
@@ -90,7 +90,7 @@ Do not duplicate values in prose if a `DynamicVar` already drives the descriptio
 
 ## Pools and Ownership
 
-Base game cards belong to explicit `CardPoolModel.GenerateAllCards()` lists. Template custom cards normally use `[Pool(typeof(...))]`.
+Base game cards belong to explicit `CardPoolModel.GenerateAllCards()` lists. The BaseLib template declares membership with `[Pool(typeof(...))]`. The RitsuLib template registers custom cards with `Card<TPool, TCard>()` in its content pack.
 
 Starter decks live in the project character model, such as `CharModCode/Character/CharMod.cs`.
 

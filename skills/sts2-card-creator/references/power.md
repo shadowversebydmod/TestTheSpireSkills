@@ -1,6 +1,6 @@
 # Power 牌
 
-`${STS_SOURCE_PATH}` 表示当前项目的 STS2 source root；TestTheSpireTemplate 默认使用 `local/sts2-decompiled/`。
+`${STS_SOURCE_PATH}` 表示当前项目的 STS2 source root；两个模板都默认使用 `local/sts2-decompiled/`。
 
 ## 最小骨架
 
